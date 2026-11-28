@@ -16,6 +16,17 @@ const closeModalBtn = $('#closeModal');
 const searchInput = $('#search-input');
 const filterBtns = $$('.filter-btn');
 
+// Overlay list scrollbar — hidden until the list is hovered or the page/list scrolls
+const scrollSection = list.parentElement;
+const listScrollbar = document.createElement('div');
+listScrollbar.className = 'list-scrollbar';
+const listScrollbarThumb = document.createElement('div');
+listScrollbarThumb.className = 'list-scrollbar-thumb';
+listScrollbar.appendChild(listScrollbarThumb);
+scrollSection.appendChild(listScrollbar);
+let listScrollbarTimer;
+let pointerOverList = false;
+
 const categoryIcons = {
   salary: '💰',
   food: '🍔',
@@ -60,6 +71,33 @@ function removeTransaction(id) {
 
 function updateLocalStorage() {
   localStorage.setItem('transactions', JSON.stringify(transactions));
+}
+
+function updateListScrollbar() {
+  const maxScroll = list.scrollHeight - list.clientHeight;
+
+  if (maxScroll <= 0) {
+    listScrollbar.classList.remove('visible', 'active');
+    return;
+  }
+
+  const trackHeight = list.clientHeight;
+  const thumbHeight = Math.max(24, Math.round((trackHeight / list.scrollHeight) * trackHeight));
+  const thumbTop = Math.round((list.scrollTop / maxScroll) * (trackHeight - thumbHeight));
+
+  listScrollbar.style.top = `${list.offsetTop}px`;
+  listScrollbar.style.height = `${trackHeight}px`;
+  listScrollbarThumb.style.height = `${thumbHeight}px`;
+  listScrollbarThumb.style.transform = `translateY(${thumbTop}px)`;
+  listScrollbar.classList.add('visible');
+}
+
+function showListScrollbar() {
+  if (!listScrollbar.classList.contains('visible')) return;
+
+  listScrollbar.classList.add('active');
+  clearTimeout(listScrollbarTimer);
+  listScrollbarTimer = setTimeout(() => listScrollbar.classList.remove('active'), 900);
 }
 
 // Calculate Totals
@@ -118,6 +156,8 @@ function renderTransactions() {
 
     list.appendChild(item);
   });
+
+  updateListScrollbar();
 }
 
 function init() {
@@ -134,6 +174,25 @@ window.addEventListener('click', (e) => {
 });
 
 searchInput.addEventListener('input', renderTransactions);
+
+list.addEventListener('scroll', () => {
+  updateListScrollbar();
+  showListScrollbar();
+});
+list.addEventListener('mouseenter', () => {
+  pointerOverList = true;
+  showListScrollbar();
+});
+list.addEventListener('mousemove', showListScrollbar);
+list.addEventListener('mouseleave', () => {
+  pointerOverList = false;
+  clearTimeout(listScrollbarTimer);
+  listScrollbar.classList.remove('active');
+});
+window.addEventListener('resize', updateListScrollbar);
+window.addEventListener('scroll', () => {
+  if (pointerOverList) showListScrollbar();
+}, { passive: true });
 
 filterBtns.forEach((btn) => {
   btn.addEventListener('click', () => {

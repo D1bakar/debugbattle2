@@ -17,6 +17,22 @@
   box-sizing: border-box;
 }
 
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   background-color: var(--bg);
@@ -50,7 +66,6 @@ header {
 
 .logo-icon {
   font-size: 1rem;
-  filter: grayscale(1);
 }
 
 .logo h1 {
@@ -117,7 +132,7 @@ header {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
 }
 
 .search-bar input {
@@ -150,11 +165,12 @@ header {
 }
 
 .btn-add:hover {
-  opacity: 0.9;
+  opacity: 1;
 }
 
 /* Transaction List */
 .transaction-section {
+  position: relative;
   margin-top: 1rem;
   display: flex;
   flex-direction: column;
@@ -164,20 +180,20 @@ header {
 .section-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 2rem;
 }
 
 .section-header h2 {
-  font-size: 0.875rem;
-  text-transform: uppercase;
+  font-size: 1.375rem;
   letter-spacing: 0.05em;
   color: var(--text-secondary);
 }
 
 .filter-btns {
   display: flex;
-  gap: 1rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .filter-btn {
@@ -185,7 +201,6 @@ header {
   border: none;
   color: var(--text-secondary);
   font-size: 0.7rem;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
   padding: 0;
@@ -205,14 +220,47 @@ header {
   /* BUG #3: Overflow hidden hides items */
   overflow-y: auto;
   padding-right: 5px;
+  scrollbar-width: none;
 }
 
 .transaction-list::-webkit-scrollbar {
-  width: 2px;
+  display: none;
 }
 
-.transaction-list::-webkit-scrollbar-thumb {
-  background: var(--border);
+.list-scrollbar {
+  position: absolute;
+  right: 2px;
+  width: 5px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: transparent;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+
+.list-scrollbar.visible {
+  visibility: visible;
+}
+
+.list-scrollbar.active {
+  opacity: 1;
+}
+
+.list-scrollbar-thumb {
+  width: 100%;
+  background: #515151;
+}
+
+.list-scrollbar::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--bg);
+  z-index: 1;
 }
 
 .transaction-item {
@@ -226,8 +274,6 @@ header {
 
 .item-icon {
   font-size: 1.25rem;
-  filter: grayscale(1);
-  opacity: 0.7;
 }
 
 .item-details p {
@@ -259,11 +305,6 @@ header {
   cursor: pointer;
   font-size: 0.8rem;
   padding: 0.5rem;
-  opacity: 0.4;
-}
-
-.delete-btn:hover {
-  opacity: 1;
 }
 
 /* Modal */
